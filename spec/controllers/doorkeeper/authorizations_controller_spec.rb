@@ -57,6 +57,8 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
       end
 
       it "when action is not :new" do
+        # Doorkeeper has no show action; ActionController::Base renders its show template, ActionController::API has none.
+        skip "no show template under api_only" if api_only?
         # Doorkeeper 6.0 only draws the native authorization code route
         # (`#show`) while `allow_oob_redirect_uris` is set. Other examples
         # install a Doorkeeper configuration without it and draw the routes
@@ -82,7 +84,11 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
         # doorkeeper-gem/doorkeeper@6cd5cca2 started propagating the error
         # status to the response.
         let(:error_status) do
-          Gem::Version.new(Doorkeeper::VERSION::STRING) >= Gem::Version.new("5.6.7") ? :bad_request : :ok
+          if api_only? || Gem::Version.new(Doorkeeper::VERSION::STRING) >= Gem::Version.new("5.6.7")
+            :bad_request
+          else
+            :ok
+          end
         end
 
         it "render error when client_id is missing" do
