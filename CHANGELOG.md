@@ -2,8 +2,10 @@ Upgrading? [Migration from Old Versions](https://github.com/doorkeeper-gem/doork
 
 ## Unreleased
 
-- Add entry here
 - [#422] Fix the JWKS labeling every key with the configured `signing_algorithm`, including keys that cannot be used with it ([#421](https://github.com/doorkeeper-gem/doorkeeper-openid_connect/issues/421)). With an EC signing key and a retired RSA key in `signing_key`, the RSA key was published as `"alg": "ES256"`, so a verifier that honors `alg` would not use it for the RS256 tokens it signed. Each key now gets its own `alg`: the algorithm of its curve for an EC key, and `signing_algorithm` for an RSA key, which is published without `alg` (optional per RFC 7517 §4.4) when that is not an RSA algorithm. Output is unchanged when every key can be used with `signing_algorithm`
+- [#244] Add a built-in `doorkeeper/authorizations/new` view that passes the `nonce` through the authorization form, and add the `enforce_implicit_nonce` config option (default `false`) which rejects Implicit Flow requests (a `response_type` of `id_token` or `id_token token`) that are missing the REQUIRED `nonce` (OpenID Connect Core 1.0 §3.2.2.1). While disabled such requests are still accepted for backward compatibility but emit a one-time deprecation warning; the default will flip to `true` in the major version after the one this ships in, so this release only starts the deprecation period ([#154](https://github.com/doorkeeper-gem/doorkeeper-openid_connect/issues/154))
+- [#244] Also carry the `nonce` through the `api_only` consent step, where no form is rendered and Doorkeeper answers `GET /oauth/authorize` with the pre-authorization JSON
+- Add entry here
 
 ## v2.1.1 (2026-11-24))
 
