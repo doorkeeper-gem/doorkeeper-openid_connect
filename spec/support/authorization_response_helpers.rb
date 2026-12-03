@@ -37,9 +37,9 @@ module AuthorizationResponseHelpers
     end
   end
 
-  def expect_form_post!
+  def expect_form_post!(body)
     if api_only?
-      expect(json_response).to include("status" => "post")
+      expect(json_response).to include("status" => "post", "body" => body)
     else
       expect(response).to render_template(:form_post)
     end

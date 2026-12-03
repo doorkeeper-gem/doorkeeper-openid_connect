@@ -277,7 +277,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
 
             authorize_response = controller.instance_variable_get :@authorize_response
             expect(authorize_response.body.to_json).to eq(error_params.to_json)
-            expect_form_post!
+            expect_form_post! error_params
           end
         end
 
@@ -312,7 +312,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
 
             authorize_response = controller.instance_variable_get :@authorize_response
             expect(authorize_response.body.to_json).to eq(error_params.to_json)
-            expect_form_post!
+            expect_form_post! error_params
           end
         end
       end
@@ -356,7 +356,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
 
             authorize_response = controller.instance_variable_get :@authorize_response
             expect(authorize_response.body.to_json).to eq(error_params.to_json)
-            expect_form_post!
+            expect_form_post! error_params
           end
         end
 
