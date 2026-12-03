@@ -49,8 +49,16 @@ module AuthorizationResponseHelpers
     expect(client_redirect_location).to match(/^#{Regexp.quote application.redirect_uri}\?code=[-\w]+$/)
   end
 
+  def expect_no_client_redirect!
+    expect(response).not_to be_redirect
+    expect(json_response).not_to include("redirect_uri") if api_only?
+  end
+
   def client_redirect_location
-    return json_response.fetch("redirect_uri") if api_only?
+    if api_only?
+      expect(json_response).to include("status" => "redirect")
+      return json_response.fetch("redirect_uri")
+    end
 
     expect(response).to be_redirect
     response.location
