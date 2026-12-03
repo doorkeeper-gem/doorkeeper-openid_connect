@@ -35,6 +35,8 @@ jobs:
           - gemfiles/rails_8.0.gemfile
           - gemfiles/rails_8.1.gemfile
           - gemfiles/doorkeeper_master.gemfile
+        # Declared so the api_only rows under include add jobs; otherwise one merges into an existing job.
+        api_only: [""]
         exclude:
           # None of these Rails series will be made to work on a development
           # Ruby: 7.0, 7.1 and 7.2 have all passed the two-year security-fix
@@ -77,7 +79,7 @@ jobs:
           # answer with JSON instead of templates and redirects.
           - ruby: "3.4"
             os: ubuntu-latest
-            gemfile: gemfiles/rails_8.0.gemfile
+            gemfile: gemfiles/rails_8.1.gemfile
             api_only: "1"
           - ruby: "3.4"
             os: ubuntu-latest
