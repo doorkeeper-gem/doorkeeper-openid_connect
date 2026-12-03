@@ -52,6 +52,7 @@ RSpec.configure do |config|
 
   config.include FactoryBot::Syntax::Methods
   config.include AuthorizationResponseHelpers, type: :controller
+  config.include AuthorizationResponseHelpers, type: :request
 
   # Reinitialize configuration after each example
   config.after do

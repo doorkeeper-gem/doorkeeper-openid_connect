@@ -459,13 +459,13 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
         it "returns a consent_required error for the scopes of the earlier token" do
           authorize! prompt: "none"
 
-          expect(response).to redirect_to build_redirect_uri(error_params)
+          expect_client_redirect! build_redirect_uri(error_params)
         end
 
         it "returns a consent_required error for a narrower scope" do
           authorize! prompt: "none", scope: "openid"
 
-          expect(response).to redirect_to build_redirect_uri(error_params)
+          expect_client_redirect! build_redirect_uri(error_params)
         end
       end
 
@@ -487,7 +487,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
             "error" => "consent_required",
             "error_description" => "The authorization server requires end-user consent",
           }
-          expect(response).to redirect_to build_redirect_uri(error_params)
+          expect_client_redirect! build_redirect_uri(error_params)
         end
       end
     end
