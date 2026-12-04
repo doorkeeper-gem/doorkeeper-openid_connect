@@ -41,20 +41,20 @@ describe "Authorization requests with prompt=none", type: :request do
 
   # What the client is handed back, from the query or from the fragment.
   def authorization_response
-    location = URI.parse(response.location)
+    location = URI.parse(client_redirect_location)
     Rack::Utils.parse_query(location.query || location.fragment)
   end
 
   def expect_consent_required!
-    expect(response).to have_http_status(:found)
-    expect(response.location).to start_with(redirect_uri)
+    expect(response).to have_http_status(:found) unless api_only?
+    expect(client_redirect_location).to start_with(redirect_uri)
     expect(authorization_response).to include("error" => "consent_required", "state" => "some-state")
     expect(authorization_response.keys).not_to include("code", "access_token", "id_token")
   end
 
   def expect_authorization_code!
-    expect(response).to have_http_status(:found)
-    expect(response.location).to start_with(redirect_uri)
+    expect(response).to have_http_status(:found) unless api_only?
+    expect(client_redirect_location).to start_with(redirect_uri)
     expect(authorization_response).to include("code" => be_present, "state" => "some-state")
     expect(authorization_response).not_to have_key("error")
   end
@@ -84,7 +84,7 @@ describe "Authorization requests with prompt=none", type: :request do
       expect { authorize(response_type: "id_token token", nonce: "some-nonce") }
         .not_to change(Doorkeeper::AccessToken, :count)
 
-      expect(URI.parse(response.location).fragment).to be_present
+      expect(URI.parse(client_redirect_location).fragment).to be_present
       expect_consent_required!
     end
 
@@ -153,7 +153,7 @@ describe "Authorization requests with prompt=none", type: :request do
       expect { authorize(response_type: "id_token token", scope: "openid", nonce: "some-nonce") }
         .to change(Doorkeeper::AccessToken, :count).by(1)
 
-      expect(URI.parse(response.location).fragment).to be_present
+      expect(URI.parse(client_redirect_location).fragment).to be_present
       expect(authorization_response)
         .to include("access_token" => be_present, "id_token" => be_present, "state" => "some-state")
       expect(authorization_response).not_to have_key("error")
