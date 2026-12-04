@@ -604,6 +604,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
       it "does not redirect to an invalid redirect_uri" do
         authorize! prompt: "maybe", redirect_uri: "https://evilapp.com"
 
+        expect_authorization_error! :bad_request
         expect_no_client_redirect!
       end
     end
