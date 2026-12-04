@@ -8,6 +8,17 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
   let(:default_scopes) { "openid profile" }
   let(:token_attributes) { { application_id: application.id, resource_owner_id: user.id, scopes: default_scopes } }
 
+  # Doorkeeper renders the error template with a 200 before 5.6.7;
+  # doorkeeper-gem/doorkeeper@6cd5cca2 started propagating the error
+  # status to the response.
+  let(:error_status) do
+    if api_only? || Gem::Version.new(Doorkeeper::VERSION::STRING) >= Gem::Version.new("5.6.7")
+      :bad_request
+    else
+      :ok
+    end
+  end
+
   def authorize!(params = {})
     get :new, params: {
       response_type: "code",
@@ -80,17 +91,6 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
       end
 
       context "when pre_authorization is invalid" do
-        # Doorkeeper renders the error template with a 200 before 5.6.7;
-        # doorkeeper-gem/doorkeeper@6cd5cca2 started propagating the error
-        # status to the response.
-        let(:error_status) do
-          if api_only? || Gem::Version.new(Doorkeeper::VERSION::STRING) >= Gem::Version.new("5.6.7")
-            :bad_request
-          else
-            :ok
-          end
-        end
-
         it "render error when client_id is missing" do
           authorize!(client_id: nil)
 
@@ -604,7 +604,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
       it "does not redirect to an invalid redirect_uri" do
         authorize! prompt: "maybe", redirect_uri: "https://evilapp.com"
 
-        expect_authorization_error! :bad_request
+        expect_authorization_error! error_status
         expect_no_client_redirect!
       end
     end
