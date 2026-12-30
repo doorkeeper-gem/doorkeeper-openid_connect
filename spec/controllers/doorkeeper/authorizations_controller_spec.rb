@@ -1211,6 +1211,9 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
     end
 
     it "renders the nonce hidden field (gem view overrides doorkeeper's default)" do
+      # The JSON that stands in for the form is covered by "api_only pre-authorization" below.
+      skip "no authorization form under api_only" if api_only?
+
       authorize! nonce: "view-nonce-123"
 
       expect(response).to be_successful
@@ -1249,6 +1252,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
     # only exists on newer Doorkeeper versions, and dropping it would stop
     # custom attributes from surviving the consent screen.
     it "carries Doorkeeper's custom access token attributes through the form" do
+      skip "no authorization form under api_only" if api_only?
       skip "Doorkeeper #{Gem.loaded_specs["doorkeeper"].version} has no custom_access_token_attributes" unless
         Doorkeeper.configuration.respond_to?(:custom_access_token_attributes)
 
@@ -1313,13 +1317,7 @@ describe Doorkeeper::AuthorizationsController, type: :controller do
       it "renders the error end-to-end when nonce is missing" do
         authorize! response_type: "id_token token", scope: "openid"
 
-        expect(response).to render_template("doorkeeper/authorizations/error")
-        # Doorkeeper's `InvalidRequestResponse#status` is `:bad_request` on
-        # every version, but it is only applied to the HTML error render since
-        # 5.6.7; 5.5.x renders the same template with a 200.
-        if Gem.loaded_specs["doorkeeper"].version >= Gem::Version.new("5.6.7")
-          expect(response).to have_http_status(:bad_request)
-        end
+        expect_authorization_error!(error_status)
       end
 
       it "accepts an implicit request that carries a nonce" do
