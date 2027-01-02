@@ -27,6 +27,7 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
           - head
         gemfile:
           - gemfiles/rails_7.0.gemfile
@@ -44,11 +45,15 @@ jobs:
           # lands there any more. The released Rubies still cover all three.
           #
           # 7.0 has been excluded since Ruby 3.4 landed. 7.1 and 7.2 joined
-          # when json 3.0 — which ruby-head bundles — turned an unknown
+          # when json 3.0 — which ruby-head bundled first — turned an unknown
           # keyword argument into an ArgumentError while ActiveSupport's
           # JSONGemEncoder still passed `quirks_mode: true`, so every
-          # `render json:` raises. That one is fixed on Rails main and on
+          # `render json:` raised. That one is fixed on Rails main and on
           # 8-0-stable, but neither fix reaches a 7.x series.
+          #
+          # Ruby 4.1 bundles json 3 as well, so the three gemfiles now pin
+          # json 2 to keep these series covered on the released Rubies. The
+          # rows below stay out all the same, for the reason given first.
           - ruby: head
             gemfile: gemfiles/rails_7.0.gemfile
           - ruby: head
