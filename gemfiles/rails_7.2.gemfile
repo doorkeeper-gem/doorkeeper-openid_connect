@@ -2,6 +2,11 @@
 
 source "https://rubygems.org"
 
+# Ruby 4.1 bundles json 3, which raises on the `quirks_mode: true` that
+# ActiveSupport's JSONGemEncoder passes, so every `render json:` fails. The 7.2
+# series is past its security-fix window and will not get the fix.
+# `~> 2.21` rather than `< 3` to match the pin in gemfiles/rails_8.0.gemfile.
+gem "json", "~> 2.21"
 gem "rails", "~> 7.2.0"
 gem "rails-controller-testing"
 gem "sqlite3", "~> 1.4", platform: %i[ruby mswin mingw x64_mingw]
